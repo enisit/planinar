@@ -11,3 +11,7 @@ export async function fetchHikes(
   if (options.fail) throw new Error("Could not load hikes");
   return hikes;
 }
+
+export function getHike(id: string): Hike | undefined {
+  return hikes.find((hike) => hike.id === id);
+}

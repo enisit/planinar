@@ -7,6 +7,7 @@ import { Spacing } from "@/constants/theme";
 import { fetchHikes } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import { Difficulty, Hike } from "@/types";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -38,6 +39,7 @@ export default function Index() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [status, setStatus] = useState<Status>("loading");
   const [hikes, setHikes] = useState<Hike[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -124,6 +126,10 @@ export default function Index() {
     }
   }
 
+  const handleHikePress = (hike: Hike) => {
+    router.push(`/hike/${hike.id}`);
+  };
+
   if (status === "loading") {
     return (
       <View style={styles.centered}>
@@ -147,6 +153,7 @@ export default function Index() {
           hike={item}
           style={{ width: cardWidth }}
           onLongPress={() => confirmDelete(item)}
+          onPress={() => handleHikePress(item)}
         />
       )}
       onRefresh={refresh}

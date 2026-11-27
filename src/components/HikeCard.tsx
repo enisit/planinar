@@ -1,6 +1,7 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Hike } from "@/types";
+import { formatDate } from "@/utils/format";
 import {
   Image,
   Pressable,
@@ -15,17 +16,18 @@ type Props = {
   hike: Hike;
   style?: StyleProp<ViewStyle>;
   onLongPress?: () => void;
+  onPress?: () => void;
 };
 
-export default function HikeCard({ hike, style, onLongPress }: Props) {
+export default function HikeCard({ hike, style, onLongPress, onPress }: Props) {
   const theme = useTheme();
   return (
     <Pressable
-      onPress={() => console.log(hike.name)}
+      onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={`${hike.name}, ${hike.mountain}, ${hike.distanceKm} kilometres, ${hike.difficulty}`}
-      accessibilityHint="Long press to delete"
+      accessibilityHint="Opens the hike. Long press to delete."
       android_ripple={{ color: theme.border }}
       style={({ pressed }) => [
         styles.card,
@@ -48,7 +50,7 @@ export default function HikeCard({ hike, style, onLongPress }: Props) {
       <View style={styles.info}>
         <Text style={[styles.title, { color: theme.text }]}>{hike.name}</Text>
         <Text style={[styles.description, { color: theme.muted }]}>
-          {hike.mountain} · {hike.distanceKm} km · {hike.date}
+          {hike.mountain} · {hike.distanceKm} km · {formatDate(hike.date)}
         </Text>
       </View>
     </Pressable>

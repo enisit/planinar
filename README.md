@@ -46,7 +46,7 @@ src/
 - [x] List screen with FlatList: loading, error and empty states, pull-to-refresh
 - [x] Filter by difficulty, sort by newest or longest
 - [x] Long press to delete a hike (with confirmation)
-- [ ] Hike details screen
+- [x] Hike details screen (dynamic route), About screen and not-found screen
 - [ ] Tabs for Hikes and Profile
 - [ ] Add and edit a hike, with validation
 - [ ] Photo from the camera or gallery
