@@ -47,7 +47,7 @@ src/
 - [x] Filter by difficulty, sort by newest or longest
 - [x] Long press to delete a hike (with confirmation)
 - [x] Hike details screen (dynamic route), About screen and not-found screen
-- [ ] Tabs for Hikes and Profile
+- [x] Tabs for Hikes and Stats, and a modal for adding a hike
 - [ ] Add and edit a hike, with validation
 - [ ] Photo from the camera or gallery
 - [ ] Data saved on the device
