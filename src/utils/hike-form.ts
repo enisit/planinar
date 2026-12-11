@@ -1,5 +1,5 @@
 import type { HikeData } from "@/data/api";
-import type { Difficulty } from "@/types";
+import type { Difficulty, Hike } from "@/types";
 
 // The form keeps every text value as a string; it becomes a number only on save
 export type HikeFormValues = {
@@ -102,5 +102,18 @@ export function toHikeData(values: HikeFormValues): HikeData {
     distanceKm: parseDistance(values.distance),
     difficulty: values.difficulty!, // checked by validateHike
     notes: values.hasNotes && notes ? notes : undefined,
+  };
+}
+
+// From a saved hike to the form's strings, for the edit screen
+export function toFormValues(hike: Hike): HikeFormValues {
+  return {
+    name: hike.name,
+    mountain: hike.mountain,
+    date: hike.date,
+    distance: String(hike.distanceKm),
+    difficulty: hike.difficulty,
+    hasNotes: Boolean(hike.notes),
+    notes: hike.notes ?? "",
   };
 }

@@ -37,3 +37,13 @@ export function deleteHike(id: string): void {
   const index = hikes.findIndex((hike) => hike.id === id);
   if (index !== -1) hikes.splice(index, 1);
 }
+
+// Replaces the data of an existing hike; keeps its id and photo
+export async function updateHike(id: string, data: HikeData): Promise<Hike> {
+  await wait(600);
+  const index = hikes.findIndex((hike) => hike.id === id);
+  if (index === -1) throw new Error(`No hike with id ${id}`);
+  const hike: Hike = { ...hikes[index], ...data, id };
+  hikes[index] = hike;
+  return hike;
+}

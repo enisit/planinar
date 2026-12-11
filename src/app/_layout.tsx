@@ -10,6 +10,7 @@
  * │       └── index         /stats      Stats
  * ├── about             /about      About (covers the tabs)
  * ├── new-hike          /new-hike   New hike (modal over the tabs)
+ * ├── edit-hike/[id]    /edit-hike/:id  Edit hike (modal)
  * └── +not-found        unmatched addresses
  */
 import { useHeaderOptions } from "@/hooks/use-header-options";
@@ -31,6 +32,10 @@ export default function RootLayout() {
         <Stack.Screen
           name="new-hike"
           options={{ title: "New hike", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="edit-hike/[id]"
+          options={{ title: "Edit hike", presentation: "modal" }}
         />
       </Stack>
     </>

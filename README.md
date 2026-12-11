@@ -32,9 +32,10 @@ Scan the QR code in the terminal with the Camera app (iPhone) or from inside Exp
 ```
 src/
   app/            Screens (Expo Router)
-  components/     Reusable components, such as HikeCard and HikeDetails
+  components/     Reusable components, such as HikeCard, FormField and HikeForm
   constants/      Theme: colours and spacing
   data/           Mock data, used until the backend is added
+  utils/          Helpers, such as form validation and formatting
   types.ts        Shared TypeScript types
 ```
 
@@ -61,7 +62,7 @@ The form for adding and editing a hike. The id and the photo are filled in by th
 - [x] Long press to delete a hike (with confirmation)
 - [x] Hike details screen (dynamic route), About screen and not-found screen
 - [x] Tabs for Hikes and Stats, and a modal for adding a hike
-- [ ] Add and edit a hike, with validation
+- [x] Add and edit a hike with one form: right keyboards, Next between fields, difficulty chips, notes switch, validation and keyboard handling
 - [ ] Photo from the camera or gallery
 - [ ] Data saved on the device
 - [ ] Login and hikes stored in Supabase

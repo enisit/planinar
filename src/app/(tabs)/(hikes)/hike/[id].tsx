@@ -3,8 +3,23 @@ import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { getHike } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/utils/format";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import type { Hike } from "@/types";
+import {
+  Link,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { useCallback, useState } from "react";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function HikeDetailsScreen() {
@@ -13,7 +28,15 @@ export default function HikeDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
 
-  const hike = getHike(id);
+  const [hike, setHike] = useState<Hike | undefined>(() => getHike(id));
+
+  // Read the hike again when the screen comes back into view,
+  // e.g. after the edit modal closes
+  useFocusEffect(
+    useCallback(() => {
+      setHike(getHike(id));
+    }, [id]),
+  );
 
   function backToList() {
     // Opened directly (e.g. a new browser tab) there is no history to go back to
@@ -46,7 +69,19 @@ export default function HikeDetailsScreen() {
         { paddingBottom: Spacing.md + bottom },
       ]}
     >
-      <Stack.Screen options={{ title: hike.name }} />
+      <Stack.Screen
+        options={{
+          title: hike.name,
+          headerRight: () => (
+            <Link
+              href={`/edit-hike/${hike.id}`}
+              style={{ color: theme.primary, fontSize: FontSize.body }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
       <Image source={{ uri: hike.photoUrl }} style={styles.photo} />
 
       <View style={styles.content}>
