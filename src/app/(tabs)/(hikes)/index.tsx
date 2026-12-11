@@ -4,11 +4,11 @@ import FilterChip from "@/components/FilterChip";
 import HikeCard from "@/components/HikeCard";
 import SummaryRow from "@/components/SummaryRow";
 import { Spacing } from "@/constants/theme";
-import { fetchHikes } from "@/data/api";
+import { deleteHike, fetchHikes } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import { Difficulty, Hike } from "@/types";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -47,24 +47,29 @@ export default function Index() {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort | null>(null);
 
-  useEffect(() => {
-    let ignore = false;
-    const load = async () => {
-      try {
-        const data = await fetchHikes();
-        if (!ignore) {
-          setHikes(data);
-          setStatus("ready");
+  // Runs every time the list comes into view, e.g. after the modal closes
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
+      const load = async () => {
+        try {
+          const data = await fetchHikes();
+          if (!ignore) {
+            setHikes(data);
+            setStatus("ready");
+          }
+        } catch {
+          if (!ignore) setStatus("error");
         }
-      } catch {
-        if (!ignore) setStatus("error");
-      }
-    };
-    load();
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+      };
+      load();
+      return () => {
+        ignore = true;
+      };
+      // attempt is not read inside, but a retry changes it to load again
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [attempt]),
+  );
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
   const cardWidth = Math.floor(
@@ -104,7 +109,11 @@ export default function Index() {
       {
         text: "Delete",
         style: "destructive",
-        onPress: () => setHikes((list) => list.filter((h) => h.id !== hike.id)),
+        onPress: () => {
+          // Delete in the data too, or the hike comes back on the next reload
+          deleteHike(hike.id);
+          setHikes((list) => list.filter((h) => h.id !== hike.id));
+        },
       },
     ]);
   }

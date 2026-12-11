@@ -1,3 +1,4 @@
+import type { HikeData } from "@/data/api";
 import type { Difficulty } from "@/types";
 
 // The form keeps every text value as a string; it becomes a number only on save
@@ -89,4 +90,17 @@ export function validateHike(
     errors.notes = "Use at most 500 characters.";
 
   return errors;
+}
+
+// From the form's strings to the app's data; call only after validateHike
+export function toHikeData(values: HikeFormValues): HikeData {
+  const notes = values.notes.trim();
+  return {
+    name: values.name.trim(),
+    mountain: values.mountain.trim(),
+    date: values.date,
+    distanceKm: parseDistance(values.distance),
+    difficulty: values.difficulty!, // checked by validateHike
+    notes: values.hasNotes && notes ? notes : undefined,
+  };
 }

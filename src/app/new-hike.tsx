@@ -2,9 +2,11 @@ import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { saveHike } from "@/data/api";
 import {
   emptyHikeForm,
   type HikeFormValues,
+  toHikeData,
   validateHike,
 } from "@/utils/hike-form";
 import { Stack, useRouter } from "expo-router";
@@ -12,6 +14,7 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import type { Difficulty } from "@/types";
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -32,6 +35,11 @@ export default function NewHikeModal() {
   const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<HikeFormValues>(emptyHikeForm);
   const [showErrors, setShowErrors] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  // State updates only on the next render, so a fast double tap would get
+  // past the saving flag; the ref blocks the second tap at once
+  const savingRef = useRef(false);
   const mountainRef = useRef<TextInputInstance>(null);
   const dateRef = useRef<TextInputInstance>(null);
   const distanceRef = useRef<TextInputInstance>(null);
@@ -51,10 +59,20 @@ export default function NewHikeModal() {
   const close = () =>
     router.canGoBack() ? router.back() : router.replace("/");
 
-  function submit() {
+  async function submit() {
     setShowErrors(true);
-    if (!isValid) return;
-    console.log(values);
+    if (!isValid || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveHike(toHikeData(values));
+      close();
+    } catch {
+      setSaveError("Could not save the hike. Try again.");
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   return (
@@ -175,18 +193,30 @@ export default function NewHikeModal() {
           />
         ) : null}
 
+        {saveError ? (
+          <Text style={[styles.error, { color: theme.danger }]}>
+            {saveError}
+          </Text>
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{ disabled: saving, busy: saving }}
+          disabled={saving}
           onPress={submit}
           style={({ pressed }) => [
             styles.button,
             { backgroundColor: theme.primary },
-            pressed && { opacity: 0.7 },
+            (pressed || saving) && { opacity: 0.7 },
           ]}
         >
-          <Text style={[styles.buttonLabel, { color: theme.onPrimary }]}>
-            Save hike
-          </Text>
+          {saving ? (
+            <ActivityIndicator color={theme.onPrimary} />
+          ) : (
+            <Text style={[styles.buttonLabel, { color: theme.onPrimary }]}>
+              Save hike
+            </Text>
+          )}
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
