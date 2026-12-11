@@ -1,13 +1,40 @@
 import { useTheme } from "@/hooks/use-theme";
 import { Link } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import EmptyState from "@/components/EmptyState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { hikes } from "@/data/hikes";
+import { useHikesStore } from "@/store/hikes-store";
 export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+
+  const hikes = useHikesStore((state) => state.hikes);
+  const status = useHikesStore((state) => state.status);
+
+  if (status !== "ready") {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  if (hikes.length === 0) {
+    return (
+      <EmptyState
+        title="No hikes yet"
+        message="Add your first hike to get started"
+      />
+    );
+  }
 
   const totalKm = hikes.reduce((sum, h) => sum + h.distanceKm, 0);
   const longest = hikes.reduce((a, b) => (b.distanceKm > a.distanceKm ? b : a));
@@ -70,6 +97,7 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
+  centered: { flex: 1, justifyContent: "center", alignItems: "center" },
   content: { padding: Spacing.md, gap: Spacing.md },
   tiles: { flexDirection: "row", gap: Spacing.sm },
   tile: {

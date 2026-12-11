@@ -16,10 +16,6 @@ export async function fetchHikes(
   return [...hikes];
 }
 
-export function getHike(id: string): Hike | undefined {
-  return hikes.find((hike) => hike.id === id);
-}
-
 // Adds a hike to the in-memory list; it is lost when the app reloads
 export async function saveHike(data: HikeData): Promise<Hike> {
   await wait(600);

@@ -1,6 +1,6 @@
 import CancelButton from "@/components/CancelButton";
 import HikeForm from "@/components/HikeForm";
-import { saveHike } from "@/data/api";
+import { useHikesStore } from "@/store/hikes-store";
 import {
   emptyHikeForm,
   type HikeFormValues,
@@ -10,9 +10,10 @@ import { Stack, useRouter } from "expo-router";
 
 export default function NewHikeModal() {
   const router = useRouter();
+  const addHike = useHikesStore((state) => state.addHike);
 
   async function save(values: HikeFormValues) {
-    await saveHike(toHikeData(values));
+    await addHike(toHikeData(values));
     if (router.canGoBack()) router.back();
     else router.replace("/");
   }

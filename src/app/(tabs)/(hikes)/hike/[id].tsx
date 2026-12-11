@@ -1,18 +1,12 @@
 import EmptyState from "@/components/EmptyState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { getHike } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useHike } from "@/hooks/useHike";
+import { useHikesStore } from "@/store/hikes-store";
 import { formatDate } from "@/utils/format";
-import type { Hike } from "@/types";
+import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Link,
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
-import { useCallback, useState } from "react";
-import {
+  ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
@@ -28,20 +22,17 @@ export default function HikeDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
 
-  const [hike, setHike] = useState<Hike | undefined>(() => getHike(id));
-
-  // Read the hike again when the screen comes back into view,
-  // e.g. after the edit modal closes
-  useFocusEffect(
-    useCallback(() => {
-      setHike(getHike(id));
-    }, [id]),
-  );
+  const hike = useHike(id);
+  const status = useHikesStore((state) => state.status);
 
   function backToList() {
     // Opened directly (e.g. a new browser tab) there is no history to go back to
     if (router.canGoBack()) router.back();
     else router.replace("/");
+  }
+
+  if (status === "loading" || status === "idle") {
+    return <ActivityIndicator />;
   }
 
   if (!hike) {

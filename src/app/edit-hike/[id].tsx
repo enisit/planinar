@@ -1,23 +1,30 @@
 import CancelButton from "@/components/CancelButton";
 import EmptyState from "@/components/EmptyState";
 import HikeForm from "@/components/HikeForm";
-import { getHike, updateHike } from "@/data/api";
+import { useHike } from "@/hooks/useHike";
+import { useHikesStore } from "@/store/hikes-store";
 import {
   type HikeFormValues,
   toFormValues,
   toHikeData,
 } from "@/utils/hike-form";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { ActivityIndicator } from "react-native";
 
 export default function EditHikeModal() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const hike = getHike(id);
-
+  const hike = useHike(id);
+  const updateHike = useHikesStore((state) => state.updateHike);
+  const status = useHikesStore((state) => state.status);
   async function save(values: HikeFormValues) {
     await updateHike(id, toHikeData(values));
     if (router.canGoBack()) router.back();
     else router.replace(`/hike/${id}`);
+  }
+
+  if (status === "loading" || status === "idle") {
+    return <ActivityIndicator />;
   }
 
   if (!hike) {
