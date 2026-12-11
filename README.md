@@ -38,6 +38,19 @@ src/
   types.ts        Shared TypeScript types
 ```
 
+## Hike form
+
+The form for adding and editing a hike. The id and the photo are filled in by the app, and the date starts as today.
+
+| Field      | Input                     | Keyboard                               | Rule                                              |
+| ---------- | ------------------------- | -------------------------------------- | ------------------------------------------------- |
+| Name       | Text                      | `default`, capitalised words           | Required, not only spaces, at most 60 characters  |
+| Mountain   | Text                      | `default`, capitalised words           | Required, not only spaces, at most 40 characters  |
+| Date       | Date as text `YYYY-MM-DD` | `numbers-and-punctuation` (iOS)        | A real date, not in the future                    |
+| Distance   | Number (km)               | `decimal-pad`                          | A number above 0 and at most 100; `11,5` = `11.5` |
+| Difficulty | Choice: easy, medium, hard | –                                     | Required, no default                              |
+| Notes      | Switch + multiline text   | `default`, sentences                   | Optional; at most 500 characters                  |
+
 ## Features
 
 - [x] List of hikes (mock data)
