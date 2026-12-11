@@ -8,9 +8,11 @@ import {
   validateHike,
 } from "@/utils/hike-form";
 import { Stack, useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import type { Difficulty } from "@/types";
 import { useRef, useState } from "react";
 import {
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,6 +29,7 @@ export default function NewHikeModal() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<HikeFormValues>(emptyHikeForm);
   const [showErrors, setShowErrors] = useState(false);
   const mountainRef = useRef<TextInputInstance>(null);
@@ -55,132 +58,143 @@ export default function NewHikeModal() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={[
-        styles.content,
-        { paddingBottom: Spacing.lg + insets.bottom },
-      ]}
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      style={styles.flex}
     >
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <Pressable onPress={close} hitSlop={8} accessibilityRole="button">
-              <Text style={{ color: theme.primary, fontSize: 16 }}>Cancel</Text>
-            </Pressable>
-          ),
-        }}
-      />
-
-      <FormField
-        label="Name"
-        value={values.name}
-        error={visibleErrors.name}
-        onChangeText={(text) => set("name", text)}
-        placeholder="e.g. Bjelašnica summit"
-        autoCapitalize="words"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => mountainRef.current?.focus()}
-      />
-      <FormField
-        ref={mountainRef}
-        label="Mountain"
-        value={values.mountain}
-        error={visibleErrors.mountain}
-        onChangeText={(text) => set("mountain", text)}
-        placeholder="e.g. Bjelašnica"
-        autoCapitalize="words"
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => dateRef.current?.focus()}
-      />
-      <FormField
-        ref={dateRef}
-        label="Date"
-        value={values.date}
-        error={visibleErrors.date}
-        onChangeText={(text) => set("date", text)}
-        placeholder="YYYY-MM-DD"
-        keyboardType="numbers-and-punctuation"
-        autoCapitalize="none"
-        autoCorrect={false}
-        maxLength={10}
-        returnKeyType="next"
-        submitBehavior="submit"
-        onSubmitEditing={() => distanceRef.current?.focus()}
-      />
-      {/* Last in the chain: the iOS decimal keypad has no return key */}
-      <FormField
-        ref={distanceRef}
-        label="Distance (km)"
-        value={values.distance}
-        error={visibleErrors.distance}
-        onChangeText={(text) => set("distance", text)}
-        placeholder="e.g. 11,5"
-        keyboardType="decimal-pad"
-        returnKeyType="done"
-      />
-
-      <View style={styles.group}>
-        <Text style={[styles.label, { color: theme.text }]}>Difficulty</Text>
-        <View style={styles.chips} accessibilityRole="radiogroup">
-          {DIFFICULTIES.map((d) => (
-            <FilterChip
-              key={d}
-              label={d}
-              selected={values.difficulty === d}
-              onPress={() => set("difficulty", d)}
-            />
-          ))}
-        </View>
-        {visibleErrors.difficulty ? (
-          <Text style={[styles.error, { color: theme.danger }]}>
-            {visibleErrors.difficulty}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.switchRow}>
-        <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
-        <Switch
-          value={values.hasNotes}
-          onValueChange={(on) => set("hasNotes", on)}
-          trackColor={{ true: theme.primary, false: theme.border }}
-          accessibilityLabel="Add notes"
-        />
-      </View>
-      {values.hasNotes ? (
-        <FormField
-          label="Notes"
-          value={values.notes}
-          error={visibleErrors.notes}
-          onChangeText={(text) => set("notes", text)}
-          placeholder="e.g. Strong wind near the top"
-          multiline
-          autoCapitalize="sentences"
-          maxLength={500}
-          style={styles.notes}
-        />
-      ) : null}
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={submit}
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: theme.primary },
-          pressed && { opacity: 0.7 },
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Spacing.lg + insets.bottom },
         ]}
       >
-        <Text style={[styles.buttonLabel, { color: theme.onPrimary }]}>
-          Save hike
-        </Text>
-      </Pressable>
-    </ScrollView>
+        <Stack.Screen
+          options={{
+            headerLeft: () => (
+              <Pressable onPress={close} hitSlop={8} accessibilityRole="button">
+                <Text style={{ color: theme.primary, fontSize: 16 }}>
+                  Cancel
+                </Text>
+              </Pressable>
+            ),
+          }}
+        />
+
+        <FormField
+          label="Name"
+          value={values.name}
+          error={visibleErrors.name}
+          onChangeText={(text) => set("name", text)}
+          placeholder="e.g. Bjelašnica summit"
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => mountainRef.current?.focus()}
+        />
+        <FormField
+          ref={mountainRef}
+          label="Mountain"
+          value={values.mountain}
+          error={visibleErrors.mountain}
+          onChangeText={(text) => set("mountain", text)}
+          placeholder="e.g. Bjelašnica"
+          autoCapitalize="words"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => dateRef.current?.focus()}
+        />
+        <FormField
+          ref={dateRef}
+          label="Date"
+          value={values.date}
+          error={visibleErrors.date}
+          onChangeText={(text) => set("date", text)}
+          placeholder="YYYY-MM-DD"
+          keyboardType="numbers-and-punctuation"
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={10}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => distanceRef.current?.focus()}
+        />
+        {/* Last in the chain: the iOS decimal keypad has no return key */}
+        <FormField
+          ref={distanceRef}
+          label="Distance (km)"
+          value={values.distance}
+          error={visibleErrors.distance}
+          onChangeText={(text) => set("distance", text)}
+          placeholder="e.g. 11,5"
+          keyboardType="decimal-pad"
+          returnKeyType="done"
+        />
+
+        <View style={styles.group}>
+          <Text style={[styles.label, { color: theme.text }]}>Difficulty</Text>
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {DIFFICULTIES.map((d) => (
+              <FilterChip
+                key={d}
+                label={d}
+                selected={values.difficulty === d}
+                onPress={() => set("difficulty", d)}
+              />
+            ))}
+          </View>
+          {visibleErrors.difficulty ? (
+            <Text style={[styles.error, { color: theme.danger }]}>
+              {visibleErrors.difficulty}
+            </Text>
+          ) : null}
+        </View>
+
+        <View style={styles.switchRow}>
+          <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
+          <Switch
+            value={values.hasNotes}
+            onValueChange={(on) => set("hasNotes", on)}
+            trackColor={{ true: theme.primary, false: theme.border }}
+            accessibilityLabel="Add notes"
+          />
+        </View>
+        {values.hasNotes ? (
+          <FormField
+            label="Notes"
+            value={values.notes}
+            error={visibleErrors.notes}
+            onChangeText={(text) => set("notes", text)}
+            placeholder="e.g. Strong wind near the top"
+            multiline
+            autoCapitalize="sentences"
+            maxLength={500}
+            style={styles.notes}
+          />
+        ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={submit}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: theme.primary },
+            pressed && { opacity: 0.7 },
+          ]}
+        >
+          <Text style={[styles.buttonLabel, { color: theme.onPrimary }]}>
+            Save hike
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   content: { padding: Spacing.lg, gap: Spacing.md },
   group: { gap: Spacing.sm },
   label: { fontSize: FontSize.body, fontWeight: "600" },

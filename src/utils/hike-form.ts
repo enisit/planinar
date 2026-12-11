@@ -69,8 +69,7 @@ export function validateHike(
   else if (name.length > 60) errors.name = "Use at most 60 characters.";
 
   if (!mountain) errors.mountain = "Enter the mountain.";
-  else if (mountain.length > 40)
-    errors.mountain = "Use at most 40 characters.";
+  else if (mountain.length > 40) errors.mountain = "Use at most 40 characters.";
 
   if (!DATE_FORMAT.test(values.date))
     errors.date = "Use the format YYYY-MM-DD.";
