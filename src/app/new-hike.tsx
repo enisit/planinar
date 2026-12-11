@@ -1,17 +1,32 @@
+import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { emptyHikeForm, type HikeFormValues } from "@/utils/hike-form";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import type { Difficulty } from "@/types";
+import { useRef, useState } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  type TextInputInstance,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 
 export default function NewHikeModal() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<HikeFormValues>(emptyHikeForm);
+  const mountainRef = useRef<TextInputInstance>(null);
+  const dateRef = useRef<TextInputInstance>(null);
+  const distanceRef = useRef<TextInputInstance>(null);
 
   function set<K extends keyof HikeFormValues>(
     key: K,
@@ -49,25 +64,82 @@ export default function NewHikeModal() {
         value={values.name}
         onChangeText={(text) => set("name", text)}
         placeholder="e.g. Bjelašnica summit"
+        autoCapitalize="words"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => mountainRef.current?.focus()}
       />
       <FormField
+        ref={mountainRef}
         label="Mountain"
         value={values.mountain}
         onChangeText={(text) => set("mountain", text)}
         placeholder="e.g. Bjelašnica"
+        autoCapitalize="words"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => dateRef.current?.focus()}
       />
       <FormField
+        ref={dateRef}
         label="Date"
         value={values.date}
         onChangeText={(text) => set("date", text)}
         placeholder="YYYY-MM-DD"
+        keyboardType="numbers-and-punctuation"
+        autoCapitalize="none"
+        autoCorrect={false}
+        maxLength={10}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => distanceRef.current?.focus()}
       />
+      {/* Last in the chain: the iOS decimal keypad has no return key */}
       <FormField
+        ref={distanceRef}
         label="Distance (km)"
         value={values.distance}
         onChangeText={(text) => set("distance", text)}
         placeholder="e.g. 11,5"
+        keyboardType="decimal-pad"
+        returnKeyType="done"
       />
+
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: theme.text }]}>Difficulty</Text>
+        <View style={styles.chips} accessibilityRole="radiogroup">
+          {DIFFICULTIES.map((d) => (
+            <FilterChip
+              key={d}
+              label={d}
+              selected={values.difficulty === d}
+              onPress={() => set("difficulty", d)}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.switchRow}>
+        <Text style={[styles.label, { color: theme.text }]}>Add notes</Text>
+        <Switch
+          value={values.hasNotes}
+          onValueChange={(on) => set("hasNotes", on)}
+          trackColor={{ true: theme.primary, false: theme.border }}
+          accessibilityLabel="Add notes"
+        />
+      </View>
+      {values.hasNotes ? (
+        <FormField
+          label="Notes"
+          value={values.notes}
+          onChangeText={(text) => set("notes", text)}
+          placeholder="e.g. Strong wind near the top"
+          multiline
+          autoCapitalize="sentences"
+          maxLength={500}
+          style={styles.notes}
+        />
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -88,6 +160,16 @@ export default function NewHikeModal() {
 
 const styles = StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.md },
+  group: { gap: Spacing.sm },
+  label: { fontSize: FontSize.body, fontWeight: "600" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  switchRow: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  notes: { minHeight: 96, textAlignVertical: "top" },
   button: {
     marginTop: Spacing.sm,
     minHeight: 48,
