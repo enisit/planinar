@@ -2,7 +2,11 @@ import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { emptyHikeForm, type HikeFormValues } from "@/utils/hike-form";
+import {
+  emptyHikeForm,
+  type HikeFormValues,
+  validateHike,
+} from "@/utils/hike-form";
 import { Stack, useRouter } from "expo-router";
 import type { Difficulty } from "@/types";
 import { useRef, useState } from "react";
@@ -24,6 +28,7 @@ export default function NewHikeModal() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<HikeFormValues>(emptyHikeForm);
+  const [showErrors, setShowErrors] = useState(false);
   const mountainRef = useRef<TextInputInstance>(null);
   const dateRef = useRef<TextInputInstance>(null);
   const distanceRef = useRef<TextInputInstance>(null);
@@ -35,10 +40,17 @@ export default function NewHikeModal() {
     setValues((v) => ({ ...v, [key]: value }));
   }
 
+  // Derived on every render, never stored; shown after the first Save
+  const errors = validateHike(values);
+  const visibleErrors = showErrors ? errors : {};
+  const isValid = Object.keys(errors).length === 0;
+
   const close = () =>
     router.canGoBack() ? router.back() : router.replace("/");
 
   function submit() {
+    setShowErrors(true);
+    if (!isValid) return;
     console.log(values);
   }
 
@@ -62,6 +74,7 @@ export default function NewHikeModal() {
       <FormField
         label="Name"
         value={values.name}
+        error={visibleErrors.name}
         onChangeText={(text) => set("name", text)}
         placeholder="e.g. Bjelašnica summit"
         autoCapitalize="words"
@@ -73,6 +86,7 @@ export default function NewHikeModal() {
         ref={mountainRef}
         label="Mountain"
         value={values.mountain}
+        error={visibleErrors.mountain}
         onChangeText={(text) => set("mountain", text)}
         placeholder="e.g. Bjelašnica"
         autoCapitalize="words"
@@ -84,6 +98,7 @@ export default function NewHikeModal() {
         ref={dateRef}
         label="Date"
         value={values.date}
+        error={visibleErrors.date}
         onChangeText={(text) => set("date", text)}
         placeholder="YYYY-MM-DD"
         keyboardType="numbers-and-punctuation"
@@ -99,6 +114,7 @@ export default function NewHikeModal() {
         ref={distanceRef}
         label="Distance (km)"
         value={values.distance}
+        error={visibleErrors.distance}
         onChangeText={(text) => set("distance", text)}
         placeholder="e.g. 11,5"
         keyboardType="decimal-pad"
@@ -117,6 +133,11 @@ export default function NewHikeModal() {
             />
           ))}
         </View>
+        {visibleErrors.difficulty ? (
+          <Text style={[styles.error, { color: theme.danger }]}>
+            {visibleErrors.difficulty}
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.switchRow}>
@@ -132,6 +153,7 @@ export default function NewHikeModal() {
         <FormField
           label="Notes"
           value={values.notes}
+          error={visibleErrors.notes}
           onChangeText={(text) => set("notes", text)}
           placeholder="e.g. Strong wind near the top"
           multiline
@@ -162,6 +184,7 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.lg, gap: Spacing.md },
   group: { gap: Spacing.sm },
   label: { fontSize: FontSize.body, fontWeight: "600" },
+  error: { fontSize: FontSize.small },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   switchRow: {
     minHeight: 48,
