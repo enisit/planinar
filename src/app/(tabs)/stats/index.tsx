@@ -17,9 +17,9 @@ export default function StatsScreen() {
   const insets = useSafeAreaInsets();
 
   const hikes = useHikesStore((state) => state.hikes);
-  const status = useHikesStore((state) => state.status);
+  const hydrated = useHikesStore((state) => state.hydrated);
 
-  if (status !== "ready") {
+  if (!hydrated) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color={theme.primary} />

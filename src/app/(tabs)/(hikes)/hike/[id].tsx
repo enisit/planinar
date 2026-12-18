@@ -22,7 +22,7 @@ export default function HikeDetailsScreen() {
   const router = useRouter();
 
   const hike = useHike(id);
-  const status = useHikesStore((state) => state.status);
+  const hydrated = useHikesStore((state) => state.hydrated);
 
   function backToList() {
     // Opened directly (e.g. a new browser tab) there is no history to go back to
@@ -30,7 +30,7 @@ export default function HikeDetailsScreen() {
     else router.replace("/");
   }
 
-  if (status !== "ready") {
+  if (!hydrated) {
     return <ActivityIndicator />;
   }
 

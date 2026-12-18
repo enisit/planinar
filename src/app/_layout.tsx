@@ -14,10 +14,8 @@
  * └── +not-found        unmatched addresses
  */
 import { useHeaderOptions } from "@/hooks/use-header-options";
-import { useHikesStore } from "@/store/hikes-store";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
 
 export const unstable_settings = {
   initialRouteName: "(tabs)",
@@ -25,11 +23,6 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
-  const load = useHikesStore((state) => state.load);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   return (
     <>

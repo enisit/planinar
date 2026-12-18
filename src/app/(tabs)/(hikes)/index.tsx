@@ -1,5 +1,4 @@
 import EmptyState from "@/components/EmptyState";
-import ErrorState from "@/components/ErrorState";
 import FilterChip from "@/components/FilterChip";
 import HikeCard from "@/components/HikeCard";
 import SummaryRow from "@/components/SummaryRow";
@@ -40,12 +39,9 @@ export default function Index() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const hikes = useHikesStore((state) => state.hikes);
-  const status = useHikesStore((state) => state.status);
-  const load = useHikesStore((state) => state.load);
-  const refreshHikes = useHikesStore((state) => state.refresh);
   const deleteHike = useHikesStore((state) => state.deleteHike);
+  const hydrated = useHikesStore((state) => state.hydrated);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort | null>(null);
 
@@ -94,31 +90,16 @@ export default function Index() {
     ]);
   }
 
-  async function refresh() {
-    setRefreshing(true);
-    try {
-      await refreshHikes();
-    } catch {
-      console.error("Failed to refresh hikes");
-    } finally {
-      setRefreshing(false);
-    }
-  }
-
   const handleHikePress = (hike: Hike) => {
     router.push(`/hike/${hike.id}`);
   };
 
-  if (status === "loading" || status === "idle") {
+  if (!hydrated) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color={theme.primary} />
       </View>
     );
-  }
-
-  if (status === "error") {
-    return <ErrorState message="Could not load hikes" onRetry={load} />;
   }
 
   return (
@@ -135,8 +116,6 @@ export default function Index() {
           onPress={() => handleHikePress(item)}
         />
       )}
-      onRefresh={refresh}
-      refreshing={refreshing}
       contentContainerStyle={[
         styles.container,
         { paddingBottom: Spacing.md + insets.bottom },

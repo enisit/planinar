@@ -10,3 +10,5 @@ export type Hike = {
   photoUrl: string;
   notes?: string;
 };
+
+export type HikeData = Omit<Hike, "id" | "photoUrl">;

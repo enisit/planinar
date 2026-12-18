@@ -1,6 +1,6 @@
 import type { Hike } from "@/types";
 
-export const hikes: Hike[] = [
+export const sampleHikes: Hike[] = [
   {
     id: "1",
     name: "Bjelašnica summit",

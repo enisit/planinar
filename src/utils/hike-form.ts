@@ -1,5 +1,4 @@
-import type { HikeData } from "@/data/api";
-import type { Difficulty, Hike } from "@/types";
+import type { Difficulty, Hike, HikeData } from "@/types";
 
 // The form keeps every text value as a string; it becomes a number only on save
 export type HikeFormValues = {

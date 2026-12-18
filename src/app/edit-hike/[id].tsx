@@ -15,14 +15,14 @@ export default function EditHikeModal() {
   const router = useRouter();
   const hike = useHike(id);
   const updateHike = useHikesStore((state) => state.updateHike);
-  const status = useHikesStore((state) => state.status);
+  const hydrated = useHikesStore((state) => state.hydrated);
   async function save(values: HikeFormValues) {
     await updateHike(id, toHikeData(values));
     if (router.canGoBack()) router.back();
     else router.replace(`/hike/${id}`);
   }
 
-  if (status !== "ready") {
+  if (!hydrated) {
     return <ActivityIndicator />;
   }
 
