@@ -1,4 +1,5 @@
 import EmptyState from "@/components/EmptyState";
+import WeatherCard from "@/components/WeatherCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useHike, useHikesStore } from "@/store/hikes-store";
@@ -97,6 +98,8 @@ export default function HikeDetailsScreen() {
             </View>
           ))}
         </View>
+
+        <WeatherCard mountain={hike.mountain} />
 
         <View style={styles.section}>
           <Text style={[styles.heading, { color: theme.text }]}>Notes</Text>
