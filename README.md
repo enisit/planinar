@@ -35,9 +35,27 @@ src/
   components/     Reusable components, such as HikeCard, FormField and HikeForm
   constants/      Theme: colours and spacing
   data/           Mock data, used until the backend is added
+  store/          Zustand store for the hikes
   utils/          Helpers, such as form validation and formatting
   types.ts        Shared TypeScript types
 ```
+
+## State
+
+| State | Who needs it | Where it lives |
+| --- | --- | --- |
+| The selected filter chip | Only the list | Local `useState` in the list |
+| The selected sort | Only the list | Local `useState` in the list |
+| `refreshing` (pull to refresh) | Only the list | Local `useState` in the list |
+| Form values | Only the form | Local `useState` in `HikeForm` |
+| `showErrors` | Only the form | Local `useState` in `HikeForm` |
+| `saving` | Only the form | Local `useState` in `HikeForm` |
+| `saveError` | Only the form | Local `useState` in `HikeForm` |
+| The hikes | List, details, Stats, both forms | Global store |
+| Loading status of the hikes | Every screen that shows hikes | Global store |
+| Light or dark mode | Every screen | The device, read with `useColorScheme` |
+
+A selector that returns `{ hikes, status }` fails because it builds a new object on every call, Zustand always sees a change, and the screen re-renders until it hits "Maximum update depth exceeded".
 
 ## Hike form
 
@@ -63,6 +81,7 @@ The form for adding and editing a hike. The id and the photo are filled in by th
 - [x] Hike details screen (dynamic route), About screen and not-found screen
 - [x] Tabs for Hikes and Stats, and a modal for adding a hike
 - [x] Add and edit a hike with one form: right keyboards, Next between fields, difficulty chips, notes switch, validation and keyboard handling
+- [x] Global store: the hikes and their loading status live in one Zustand store that every screen reads and changes through actions
 - [ ] Photo from the camera or gallery
 - [ ] Data saved on the device
 - [ ] Login and hikes stored in Supabase

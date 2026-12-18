@@ -54,3 +54,7 @@ export const useHikesStore = create<HikesState>()((set, get) => ({
     return updated;
   },
 }));
+
+export function useHike(id: string) {
+  return useHikesStore((state) => state.hikes.find((h) => h.id === id));
+}

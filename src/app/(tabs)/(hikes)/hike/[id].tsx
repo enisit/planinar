@@ -1,8 +1,7 @@
 import EmptyState from "@/components/EmptyState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { useHike } from "@/hooks/useHike";
-import { useHikesStore } from "@/store/hikes-store";
+import { useHike, useHikesStore } from "@/store/hikes-store";
 import { formatDate } from "@/utils/format";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
@@ -31,7 +30,7 @@ export default function HikeDetailsScreen() {
     else router.replace("/");
   }
 
-  if (status === "loading" || status === "idle") {
+  if (status !== "ready") {
     return <ActivityIndicator />;
   }
 

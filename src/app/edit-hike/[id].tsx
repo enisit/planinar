@@ -1,8 +1,7 @@
 import CancelButton from "@/components/CancelButton";
 import EmptyState from "@/components/EmptyState";
 import HikeForm from "@/components/HikeForm";
-import { useHike } from "@/hooks/useHike";
-import { useHikesStore } from "@/store/hikes-store";
+import { useHike, useHikesStore } from "@/store/hikes-store";
 import {
   type HikeFormValues,
   toFormValues,
@@ -23,7 +22,7 @@ export default function EditHikeModal() {
     else router.replace(`/hike/${id}`);
   }
 
-  if (status === "loading" || status === "idle") {
+  if (status !== "ready") {
     return <ActivityIndicator />;
   }
 
